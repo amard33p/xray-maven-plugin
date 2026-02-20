@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.TestClass" tests="2" failures="1" errors="0" skipped="0" time="1.5">
+  <properties>
+    <property name="java.version" value="11.0.0"/>
+  </properties>
+  <testcase name="testA" classname="com.example.TestClass" time="0.5">
+    <properties>
+      <property name="test_key" value="CALC-100"/>
+    </properties>
+  </testcase>
+  <testcase name="testB" classname="com.example.TestClass" time="1.0">
+    <failure message="assertion failed" type="AssertionError">Expected true but was false</failure>
+    <properties>
+      <property name="test_key" value="CALC-101"/>
+    </properties>
+  </testcase>
+</testsuite>

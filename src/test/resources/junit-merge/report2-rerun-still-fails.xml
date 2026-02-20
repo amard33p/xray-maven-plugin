@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.TestClass" tests="1" failures="1" errors="0" skipped="0" time="1.2">
+  <properties>
+    <property name="java.version" value="11.0.0"/>
+  </properties>
+  <testcase name="testPersistentFailure" classname="com.example.TestClass" time="1.2">
+    <failure message="second attempt also failed" type="AssertionError">Connection timeout on retry</failure>
+    <properties>
+      <property name="test_key" value="CALC-300"/>
+    </properties>
+  </testcase>
+</testsuite>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.TestClass" tests="1" failures="0" errors="0" skipped="0" time="0.6">
+  <properties>
+    <property name="java.version" value="11.0.0"/>
+  </properties>
+  <testcase name="testFailThenPass" classname="com.example.TestClass" time="0.6">
+    <properties>
+      <property name="test_key" value="CALC-201"/>
+    </properties>
+  </testcase>
+</testsuite>

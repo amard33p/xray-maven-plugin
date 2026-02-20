@@ -17,6 +17,10 @@ import org.codehaus.plexus.util.DirectoryScanner;
 import org.json.JSONObject;
 import static app.getxray.xray.CommonCloud.XRAY_CLOUD_API_BASE_URL;
 import app.getxray.xray.XrayResultsImporter;
+import app.getxray.xray.JUnitReportMerger;
+import app.getxray.xray.JUnitReportAnalyzer;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Counts the number of maven dependencies of a project.
@@ -100,6 +104,12 @@ public class ImportResultsMojo extends AbstractMojo {
     @Parameter(property = "xray.verbose", required = false, defaultValue = "false")
     private Boolean verbose;
 
+    @Parameter(property = "xray.mergeReports", required = false, defaultValue = "false")
+    private Boolean mergeReports;
+
+    @Parameter(property = "xray.dryRun", required = false, defaultValue = "false")
+    private Boolean dryRun;
+
     /**
      * Scope to filter the dependencies.
      */
@@ -160,6 +170,66 @@ public class ImportResultsMojo extends AbstractMojo {
         if (reportFiles.length == 0) {
             abortWithError("no test report file(s) found: " + reportFile);
         }
+
+        // Dry run: analyze and log report details without uploading
+        if (Boolean.TRUE.equals(dryRun) && "junit".equals(reportFormat)) {
+            ResultsLogger logger = new ResultsLogger(getLog());
+            logger.logDryRun(reportFiles, reportFormat, reportFile, mergeReports, cloud, projectKey, testPlanKey, testExecKey);
+            return;
+        }
+
+        // Log discovered files for junit format
+        if ("junit".equals(reportFormat)) {
+            getLog().info("Found " + reportFiles.length + " report file(s)");
+            for (String rf : reportFiles) {
+                getLog().debug("  - " + rf);
+            }
+        }
+
+        // Merge multiple JUnit reports if requested
+        if (Boolean.TRUE.equals(mergeReports) && "junit".equals(reportFormat) && reportFiles.length > 1) {
+            try {
+                getLog().info("Merging " + reportFiles.length + " JUnit XML reports...");
+                List<File> reportFileList = new ArrayList<>();
+                for (String rf : reportFiles) {
+                    reportFileList.add(new File(rf));
+                }
+
+                ResultsLogger logger = new ResultsLogger(getLog());
+                
+                // Analyze before merge
+                logger.logPreMergeAnalysis(reportFileList);
+
+                File tempMergedFile = File.createTempFile("xray-merged-junit-", ".xml");
+                tempMergedFile.deleteOnExit();
+                JUnitReportMerger.merge(reportFileList, tempMergedFile);
+                reportFiles = new String[] { tempMergedFile.getAbsolutePath() };
+                getLog().info("Merged report created: " + tempMergedFile.getAbsolutePath());
+
+                // Analyze after merge
+                logger.logMergeAnalysis(reportFileList, tempMergedFile);
+            } catch (Exception ex) {
+                getLog().error("Failed to merge JUnit reports: " + ex.getMessage());
+                if (isTrue(abortOnError)) {
+                    System.exit(1);
+                }
+            }
+        } else if ("junit".equals(reportFormat) && reportFiles.length == 1) {
+            // Single file: log summary
+            try {
+                File reportFile = new File(reportFiles[0]);
+                JUnitReportAnalyzer.ReportSummary summary = JUnitReportAnalyzer.analyzeReport(reportFile);
+                getLog().info("Report summary: " + summary.totalTestcases + " tests (" +
+                        summary.passed + " passed, " + summary.failures + " failed, " +
+                        summary.errors + " errors, " + summary.skipped + " skipped)");
+                if (summary.annotatedTests > 0) {
+                    getLog().info("  @XrayTest annotated: " + summary.annotatedTests);
+                }
+            } catch (Exception ex) {
+                getLog().debug("Could not analyze report: " + ex.getMessage());
+            }
+        }
+
         String response = null;
 
         getLog().debug("cloud from config: " + cloud);

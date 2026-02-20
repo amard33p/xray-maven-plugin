@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.TestClass" tests="2" failures="0" errors="1" skipped="0" time="1.5">
+  <properties>
+    <property name="java.version" value="11.0.0"/>
+  </properties>
+  <testcase name="testPass" classname="com.example.TestClass" time="0.5">
+    <properties>
+      <property name="test_key" value="CALC-500"/>
+    </properties>
+  </testcase>
+  <testcase name="testError" classname="com.example.TestClass" time="1.0">
+    <error message="NullPointerException" type="java.lang.NullPointerException">
+      at com.example.TestClass.testError(TestClass.java:42)
+    </error>
+    <properties>
+      <property name="test_key" value="CALC-501"/>
+    </properties>
+  </testcase>
+</testsuite>
